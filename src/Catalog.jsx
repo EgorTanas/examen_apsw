@@ -5,7 +5,7 @@ import ServiceCard from './ServiceCard'
 
 const categories = [...new Set(services.map(item => item.category))]
 
-export default function Catalog() {
+export default function Catalog({ favoriteIds, onToggleFavorite }) {
   const [query, setQuery] = useState('')
   const [category, setCategory] = useState('')
   const filtered = services.filter(item =>
@@ -37,7 +37,14 @@ export default function Catalog() {
     <h2>Rezultate ({filtered.length})</h2>
     {!filtered.length && <p>Niciun serviciu găsit. Încearcă alți termeni.</p>}
     <div className="grid">
-      {filtered.map(item => <ServiceCard key={item.id} service={item} />)}
+      {filtered.map(item => (
+  <ServiceCard
+    key={item.id}
+    service={item}
+    isFavorite={favoriteIds.includes(item.id)}
+    onToggleFavorite={onToggleFavorite}
+  />
+))}
     </div>
   </>
 }

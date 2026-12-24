@@ -1,8 +1,10 @@
-import React from 'react'
+
+import React, { useState, useEffect } from 'react'
 import { Link, NavLink, Routes, Route } from 'react-router-dom'
 import { Landmark } from 'lucide-react'
 import Catalog from './Catalog'
 import Details from './Details'
+import Favorites from './Favorites'
 
 function Guide() {
   return <>
@@ -17,6 +19,26 @@ function Guide() {
 }
 
 export default function App() {
+  const [favoriteIds, setFavoriteIds] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('civic-favorites')) || []
+    } catch {
+      return []
+    }
+  })
+
+  useEffect(() => {
+    localStorage.setItem('civic-favorites', JSON.stringify(favoriteIds))
+  }, [favoriteIds])
+
+  function toggleFavorite(id) {
+    setFavoriteIds(current =>
+      current.includes(id)
+        ? current.filter(item => item !== id)
+        : [...current, id]
+    )
+  }
+
   return <>
     <header>
       <div className="wrap bar">
@@ -24,17 +46,39 @@ export default function App() {
         <nav>
           <NavLink to="/" end>Servicii</NavLink>
           <NavLink to="/ghid">Ghid</NavLink>
+          <NavLink to="/favorite">Favorite ({favoriteIds.length})</NavLink>
         </nav>
       </div>
     </header>
+
     <main className="wrap">
       <Routes>
-        <Route path="/" element={<Catalog />} />
+        <Route
+          path="/"
+          element={
+            <Catalog
+              favoriteIds={favoriteIds}
+              onToggleFavorite={toggleFavorite}
+            />
+          }
+        />
         <Route path="/ghid" element={<Guide />} />
+        <Route
+          path="/favorite"
+          element={
+            <Favorites
+              favoriteIds={favoriteIds}
+              onToggleFavorite={toggleFavorite}
+            />
+          }
+        />
         <Route path="/servicii/:id" element={<Details />} />
         <Route path="*" element={<><h1>Pagină inexistentă</h1><Link to="/">Înapoi la servicii</Link></>} />
       </Routes>
     </main>
-    <footer className="wrap">Civic • Portal guvernamental fictiv pentru exerciții didactice. Toate datele sunt simulate.</footer>
+
+    <footer className="wrap">
+      Civic • Portal guvernamental fictiv pentru exerciții didactice. Toate datele sunt simulate.
+    </footer>
   </>
 }
